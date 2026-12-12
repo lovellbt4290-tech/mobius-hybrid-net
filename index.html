@@ -2,19 +2,15 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Parallel &amp; Perpendicular Möbius Neural Lattice</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Parallel &amp; Perp Möbius Lattice</title>
+    <!-- Tailwind CSS via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Three.js Core r128 with Redundant CDN Fallbacks (Zero external addon dependencies) -->
+    <!-- Three.js r128 Core via cdnjs with fallbacks -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script>
         if (typeof THREE === 'undefined') {
             document.write('<script src="https://unpkg.com/three@0.128.0/build/three.min.js"><\/script>');
-        }
-    </script>
-    <script>
-        if (typeof THREE === 'undefined') {
-            document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');
         }
     </script>
     <style>
@@ -24,6 +20,7 @@
             box-sizing: border-box;
             user-select: none;
             -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
         }
 
         html, body {
@@ -32,7 +29,7 @@
             width: 100%;
             height: 100%;
             overflow: hidden;
-            background-color: #070a12;
+            background-color: #050814;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             color: #e2e8f0;
         }
@@ -47,11 +44,11 @@
         }
 
         .hud-panel {
-            background: rgba(7, 10, 18, 0.86);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
+            background: rgba(5, 8, 20, 0.84);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
             border: 1px solid rgba(56, 189, 248, 0.24);
-            box-shadow: 0 12px 38px rgba(0, 0, 0, 0.8);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.85);
         }
 
         .mono {
@@ -71,8 +68,8 @@
         input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 14px;
-            height: 14px;
+            width: 15px;
+            height: 15px;
             border-radius: 50%;
             background: #38bdf8;
             cursor: pointer;
@@ -81,10 +78,10 @@
         }
 
         input[type="range"]::-webkit-slider-thumb:hover {
-            transform: scale(1.22);
+            transform: scale(1.2);
         }
 
-        .axis-badge {
+        .layer-label {
             position: fixed;
             z-index: 4;
             pointer-events: none;
@@ -93,17 +90,19 @@
             font-size: 10px;
             font-weight: 600;
             letter-spacing: 0.04em;
-            padding: 3px 8px;
+            padding: 3px 9px;
             border-radius: 999px;
-            background: rgba(7, 10, 18, 0.82);
+            background: rgba(5, 8, 20, 0.82);
+            backdrop-filter: blur(6px);
             white-space: nowrap;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
         }
 
         ::-webkit-scrollbar {
-            width: 5px;
+            width: 4px;
         }
         ::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.45);
+            background: rgba(15, 23, 42, 0.4);
         }
         ::-webkit-scrollbar-thumb {
             background: rgba(56, 189, 248, 0.35);
@@ -116,27 +115,27 @@
     <!-- Fullscreen 3D WebGL Canvas -->
     <div id="canvas-container"></div>
 
-    <!-- Projected 3D Lane & Slice Labels -->
-    <div id="projected-labels-layer"></div>
+    <!-- Floating Projected HTML Layer Labels -->
+    <div id="labels-layer"></div>
 
-    <!-- Initialization / Fallback Status Banner -->
-    <div id="status-banner" class="fixed inset-0 z-50 flex items-center justify-center bg-[#070a12] p-6">
-        <div class="hud-panel rounded-2xl p-6 max-w-md text-center">
+    <!-- Loading / Error Status Banner -->
+    <div id="status-banner" class="fixed inset-0 z-50 flex items-center justify-center bg-[#050814] p-6">
+        <div class="hud-panel rounded-2xl p-6 max-w-sm text-center">
             <div class="w-8 h-8 mx-auto mb-3 border-2 border-sky-400 border-t-transparent rounded-full animate-spin"></div>
-            <div class="text-sm font-semibold text-white" id="status-title">Initializing Parallel &amp; Perpendicular Möbius Lattice...</div>
-            <div class="text-xs text-slate-400 mt-1" id="status-detail">Generating 0→4π boundary rails, transverse slices, and longitudinal parallel bridges.</div>
+            <div class="text-sm font-semibold text-white" id="status-title">Initializing Möbius Neural Lattice...</div>
+            <div class="text-xs text-slate-400 mt-1" id="status-detail">Building 0→4π orthogonal rings and curved Bézier synapse ribbons.</div>
         </div>
     </div>
 
-    <!-- Top-Left Collapsible Scientific HUD Panel -->
-    <div class="fixed top-3 left-3 sm:top-4 sm:left-4 z-10 w-[calc(100vw-1.5rem)] sm:w-80 max-h-[calc(100vh-1.5rem)] flex flex-col hud-panel rounded-2xl overflow-hidden">
-        <!-- Header Bar -->
-        <div class="p-3.5 flex items-center justify-between gap-2 border-b border-slate-800/80 bg-slate-950/60">
+    <!-- Top-Left Collapsible Glassmorphic HUD -->
+    <div class="fixed top-3 left-3 sm:top-4 sm:left-4 z-10 w-[calc(100vw-1.5rem)] sm:w-80 max-h-[calc(100vh-7rem)] flex flex-col hud-panel rounded-2xl overflow-hidden">
+        <!-- Compact Header Bar -->
+        <div class="p-3 sm:p-3.5 flex items-center justify-between gap-2 border-b border-slate-800/80 bg-slate-950/60">
             <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
                     <span class="text-[10px] font-semibold uppercase tracking-wider text-sky-400 truncate">
-                        0→4π Orthogonal Möbius Grid
+                        0→4π ORTHOGONAL MÖBIUS GRID
                     </span>
                 </div>
                 <h1 class="text-sm font-bold text-white tracking-tight truncate mt-0.5">
@@ -144,34 +143,34 @@
                 </h1>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-                <button id="btn-reset-cam" title="Reset Camera View" class="px-2 py-1 rounded-lg text-[10px] font-medium bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/35 transition">
+                <button id="btn-reset-cam" class="px-2.5 py-1.5 rounded-lg text-[10px] font-medium bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/35 transition">
                     Reset Cam
                 </button>
-                <button id="btn-toggle-hud" title="Collapse / Expand Panel" class="px-2 py-1 rounded-lg text-[10px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                <button id="btn-toggle-hud" class="px-2.5 py-1.5 rounded-lg text-[10px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
                     Hide
                 </button>
             </div>
         </div>
 
-        <!-- Collapsible Body -->
+        <!-- Expandable Controls Body -->
         <div id="hud-body" class="p-3.5 overflow-y-auto space-y-3 text-xs">
-            <!-- Telemetry Metrics -->
+            <!-- 3 Live Metric Cards -->
             <div class="grid grid-cols-3 gap-1.5">
-                <div class="bg-slate-900/85 rounded-xl p-2 border border-slate-800/80">
-                    <div class="text-[9px] text-slate-400 uppercase">Perim Nodes</div>
+                <div class="bg-slate-900/85 rounded-xl p-2 border border-slate-800/90">
+                    <div class="text-[9px] text-slate-400 uppercase font-medium">PERIM NODES</div>
                     <div class="text-xs font-semibold mono text-slate-100 mt-0.5" id="stat-nodes">0</div>
                 </div>
-                <div class="bg-slate-900/85 rounded-xl p-2 border border-emerald-500/25">
-                    <div class="text-[9px] text-emerald-300 uppercase">Cross-Edges</div>
+                <div class="bg-slate-900/85 rounded-xl p-2 border border-emerald-500/30">
+                    <div class="text-[9px] text-emerald-300 uppercase font-medium">CROSS-EDGES</div>
                     <div class="text-xs font-semibold mono text-emerald-400 mt-0.5" id="stat-edges">0</div>
                 </div>
-                <div class="bg-slate-900/85 rounded-xl p-2 border border-amber-500/25">
-                    <div class="text-[9px] text-amber-300 uppercase">3D Synapses</div>
+                <div class="bg-slate-900/85 rounded-xl p-2 border border-amber-500/30">
+                    <div class="text-[9px] text-amber-300 uppercase font-medium">3D SYNAPSES</div>
                     <div class="text-xs font-semibold mono text-amber-400 mt-0.5" id="stat-synapses">0</div>
                 </div>
             </div>
 
-            <!-- Controls Sliders -->
+            <!-- 7 Sliders -->
             <div class="space-y-2.5">
                 <!-- 1. 2D Flat Unfold <-> 3D Möbius Twist -->
                 <div>
@@ -188,7 +187,7 @@
                         <label class="text-slate-300 font-medium">Parallel Lanes</label>
                         <span class="mono text-cyan-300 font-semibold" id="val-lanes">3 Lanes</span>
                     </div>
-                    <input type="range" id="slider-lanes" min="2" max="4" step="1" value="3">
+                    <input type="range" id="slider-lanes" min="1" max="5" step="1" value="3">
                 </div>
 
                 <!-- 3. Perimeter Nodes / Strip -->
@@ -197,7 +196,7 @@
                         <label class="text-slate-300 font-medium">Perimeter Nodes / Strip</label>
                         <span class="mono text-sky-300 font-semibold" id="val-perim">20</span>
                     </div>
-                    <input type="range" id="slider-perim" min="8" max="36" step="2" value="20">
+                    <input type="range" id="slider-perim" min="8" max="32" step="2" value="20">
                 </div>
 
                 <!-- 4. Diagonal Twist (°/Slice) -->
@@ -206,7 +205,7 @@
                         <label class="text-slate-300 font-medium">Diagonal Twist (°/Slice)</label>
                         <span class="mono text-emerald-400 font-semibold" id="val-twist">24°</span>
                     </div>
-                    <input type="range" id="slider-twist" min="0" max="60" step="1" value="24">
+                    <input type="range" id="slider-twist" min="0" max="45" step="1" value="24">
                 </div>
 
                 <!-- 5. Einstein-Rosen Throat Pinch -->
@@ -215,63 +214,83 @@
                         <label class="text-slate-300 font-medium">Einstein-Rosen Throat Pinch</label>
                         <span class="mono text-fuchsia-300 font-semibold" id="val-pinch">0.55</span>
                     </div>
-                    <input type="range" id="slider-pinch" min="0.20" max="1.00" step="0.05" value="0.55">
+                    <input type="range" id="slider-pinch" min="0.00" max="0.85" step="0.05" value="0.55">
+                </div>
+
+                <!-- 6. Synapse Density (Sparse -> Dense Ribbon) -->
+                <div>
+                    <div class="flex justify-between mb-1">
+                        <label class="text-amber-200 font-medium">Synapse Density (Sparse → Dense)</label>
+                        <span class="mono text-amber-300 font-semibold" id="val-density">65%</span>
+                    </div>
+                    <input type="range" id="slider-density" min="10" max="100" step="5" value="65">
+                </div>
+
+                <!-- 7. Bézier Ribbon Glow / Curvature -->
+                <div>
+                    <div class="flex justify-between mb-1">
+                        <label class="text-pink-200 font-medium">Bézier Ribbon Glow / Curvature</label>
+                        <span class="mono text-pink-300 font-semibold" id="val-curve">0.65</span>
+                    </div>
+                    <input type="range" id="slider-curve" min="0.00" max="1.00" step="0.05" value="0.65">
                 </div>
             </div>
 
-            <!-- Auto-Flow Rotation Toggle & Visibility Filters -->
+            <!-- Action Buttons & Visibility Checkboxes -->
             <div class="pt-2 border-t border-slate-800/80 space-y-2">
                 <div class="flex items-center justify-between gap-2">
-                    <button id="btn-auto-flow" class="flex-1 py-1.5 px-2.5 rounded-xl text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 hover:bg-emerald-500/30 transition flex items-center justify-center gap-1.5">
+                    <button id="btn-auto-flow" class="flex-1 py-2 px-2.5 rounded-xl text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 hover:bg-emerald-500/30 transition flex items-center justify-center gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-emerald-400" id="flow-dot"></span>
                         <span id="flow-label">Auto-Flow Rotation: ON</span>
                     </button>
-                    <button id="btn-reset-all" class="py-1.5 px-2.5 rounded-xl text-[11px] font-medium bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                    <button id="btn-reset-all" class="py-2 px-3 rounded-xl text-[11px] font-medium bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
                         Reset
                     </button>
                 </div>
 
-                <div class="grid grid-cols-2 gap-1.5 text-[11px]">
-                    <label class="flex items-center gap-1.5 p-1.5 rounded-lg bg-slate-900/75 border border-violet-500/30 cursor-pointer hover:bg-slate-800/75">
-                        <input type="checkbox" id="chk-perp-strips" checked class="accent-violet-400">
-                        <span class="w-2 h-2 rounded-full bg-violet-400"></span>
+                <div class="grid grid-cols-3 gap-1.5 text-[10px]">
+                    <label class="flex items-center gap-1.5 p-1.5 rounded-lg bg-slate-900/80 border border-violet-500/30 cursor-pointer hover:bg-slate-800/80">
+                        <input type="checkbox" id="chk-perp" checked class="accent-violet-400">
                         <span class="text-slate-200 truncate">Perp Slices</span>
                     </label>
-                    <label class="flex items-center gap-1.5 p-1.5 rounded-lg bg-slate-900/75 border border-cyan-500/30 cursor-pointer hover:bg-slate-800/75">
-                        <input type="checkbox" id="chk-parallel-strips" checked class="accent-cyan-400">
-                        <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
-                        <span class="text-slate-200 truncate">Parallel Bridges</span>
+                    <label class="flex items-center gap-1.5 p-1.5 rounded-lg bg-slate-900/80 border border-cyan-500/30 cursor-pointer hover:bg-slate-800/80">
+                        <input type="checkbox" id="chk-bridges" checked class="accent-cyan-400">
+                        <span class="text-slate-200 truncate">Bridges</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 p-1.5 rounded-lg bg-slate-900/80 border border-amber-500/30 cursor-pointer hover:bg-slate-800/80">
+                        <input type="checkbox" id="chk-ribbons" checked class="accent-amber-400">
+                        <span class="text-slate-200 truncate">Ribbons</span>
                     </label>
                 </div>
 
                 <!-- Color Legend -->
                 <div class="flex items-center justify-between text-[10px] text-slate-400 pt-1 px-0.5">
-                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> +Weight</span>
-                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-400"></span> -Weight</span>
-                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-300"></span> Virtual Synapse</span>
+                    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]"></span> +Weight</span>
+                    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_6px_#f43f5e]"></span> -Weight</span>
+                    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_6px_#fbbf24]"></span> Virtual Synapse</span>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Bottom-Left Live Perimeter Node Inspector -->
-    <div class="fixed bottom-3 left-3 sm:bottom-4 sm:left-4 z-10 w-[calc(100vw-1.5rem)] sm:w-[27rem] pointer-events-none">
+    <!-- Bottom-Left 0→4π Perimeter Node Inspector -->
+    <div class="fixed bottom-3 left-3 sm:bottom-4 sm:left-4 z-10 w-[calc(100vw-1.5rem)] sm:w-[28rem] pointer-events-none">
         <div class="hud-panel rounded-2xl p-3 pointer-events-auto border border-cyan-500/30">
             <div class="flex items-center justify-between gap-2">
                 <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-1.5">
                         <span class="text-[10px] font-semibold uppercase tracking-wider text-cyan-400" id="inspect-header">
-                            0→4π Perimeter Node Inspector
+                            0→4π PERIMETER NODE INSPECTOR
                         </span>
-                        <span id="inspect-lock-badge" class="hidden text-[9px] mono px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40">
+                        <span id="inspect-lock-badge" class="hidden text-[9px] mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40">
                             LOCKED
                         </span>
                     </div>
                     <div class="text-xs font-semibold mono text-white mt-0.5 truncate" id="inspect-title">
-                        Hover any Perpendicular Slice or Parallel Bridge perimeter node
+                        Hover or tap any perimeter node to isolate Bézier synapses
                     </div>
                     <div class="text-[10px] mono text-slate-400 mt-0.5 truncate" id="inspect-meta">
-                        Click node to lock • Drag: Orbit • Shift+Drag: Pan • Scroll: Zoom
+                        Tap/Click to lock • Drag: Orbit • Pinch/Scroll: Zoom • Shift/2-Finger: Pan
                     </div>
                 </div>
                 <button id="btn-unlock-node" class="hidden shrink-0 text-[10px] mono px-2.5 py-1.5 rounded-lg bg-white/15 text-white border border-white/30 hover:bg-white/25 transition">
@@ -281,46 +300,34 @@
         </div>
     </div>
 
-    <!-- Floating Hover Tooltip -->
-    <div id="node-tooltip" class="fixed z-20 pointer-events-none hidden hud-panel rounded-xl px-3 py-2 text-xs shadow-xl border border-cyan-400/60">
-        <div class="font-semibold text-white" id="tooltip-title">Perpendicular Slice • Input</div>
-        <div class="text-[11px] mono text-cyan-300 mt-0.5" id="tooltip-phase">Phase: 0° (0→4π) | Links: 0</div>
-        <div class="text-[10px] mono text-slate-300 mt-0.5" id="tooltip-coords">(0.00, 0.00, 0.00)</div>
-    </div>
-
     <script>
-        // ============================================================================
-        // PARALLEL & PERPENDICULAR MÖBIUS NEURAL LATTICE (THREE.JS CORE r128)
-        // Zero external addon dependencies; custom built-in spherical camera controller
-        // ============================================================================
+        // =====================================================================
+        // PARALLEL & PERP MÖBIUS LATTICE — ADAPTIVEMOBIUSHBRIDNET 3D VISUALIZER
+        // =====================================================================
 
+        const NUM_SLICES = 10; // 0: Input Conv, 1..3: Enc, 4..5: Einstein-Rosen Throat, 6..8: Dec, 9: Output
         const SLICE_NAMES = [
-            'Input', 'HL 1', 'HL 2', 'HL 3', 'HL 4',
-            'HL 5', 'HL 6', 'HL 7', 'HL 8', 'Output'
+            'Input Conv', 'HL 1', 'HL 2', 'HL 3', 'HL 4 (Throat)',
+            'HL 5 (Throat)', 'HL 6', 'HL 7', 'HL 8', 'Output'
         ];
 
         const state = {
-            numSlices: 10,
-            spanX: 34,
-            parallelLanes: 3,
-            laneSpacingY: 4.6,
-            perimeterNodesPerStrip: 20,
-            diagonalTwistDeg: 24,
-            throatPinch: 0.55,
-            morph3D: 1.0,
+            morph3D: 1.0,            // 0..1 (2D Flat Unfold <-> 3D Möbius Twist)
+            parallelLanes: 3,        // 1..5
+            perimNodes: 20,          // 8..32
+            diagonalTwistDeg: 24,    // 0..45
+            throatPinch: 0.55,       // 0.00..0.85
+            synapseDensity: 65,      // 10..100%
+            bezierCurvature: 0.65,   // 0.00..1.00
             autoFlow: true,
-            showPerpStrips: true,
-            showParallelStrips: true,
-            hoveredNodeId: null,
-            lockedNodeId: null
+            showPerp: true,
+            showBridges: true,
+            showRibbons: true,
+            hoveredIndex: -1,
+            lockedIndex: -1
         };
 
-        const DEFAULT_CAM = {
-            theta: 0.36,
-            phi: 1.24,
-            radius: 36.0
-        };
-
+        const DEFAULT_CAM = { theta: 0.42, phi: 1.24, radius: 36.5 };
         const camState = {
             theta: DEFAULT_CAM.theta,
             phi: DEFAULT_CAM.phi,
@@ -328,118 +335,614 @@
             target: null,
             isDragging: false,
             isPanning: false,
+            pointerMoved: false,
             prevX: 0,
             prevY: 0,
-            pinchDist: 0
+            pinchDist: 0,
+            twoFingerMidX: 0,
+            twoFingerMidY: 0
         };
 
-        let scene, camera, renderer;
-        let latticeGroup, stripsGroup, edgesGroup, nodesGroup, synapsesGroup, pulsesGroup;
-        let raycaster, mouse;
-        let nodeMeshList = [];
-        let nodeRegistry = new Map();
-        let pulseList = [];
-        let synapseHalos = [];
-        let projectedLabelEls = [];
-        let clock;
+        let scene, camera, renderer, clock;
+        let latticeGroup, ringsGroup, bridgesGroup, ribbonsGroup, highlightGroup;
+        let nodeInstancedMesh = null;
+        let raycaster, pointerNDC;
+
+        // Data structures for fast O(1) hover/click isolation
+        let nodesData = [];       // Array of { idx, lane, slice, p, thetaDeg, parity, pos, degree, edgeIndices[] }
+        let edgesData = [];       // Array of { aIdx, bIdx, type, weightSign, ctrlPt }
+        let labelEntries = [];
         let flowPhase = 0;
 
-        function showStatusError(msg) {
-            const title = document.getElementById('status-title');
-            const detail = document.getElementById('status-detail');
-            if (title) title.textContent = 'WebGL Initialization Notice';
-            if (detail) detail.textContent = msg;
+        // Reusable colors
+        const COL_POS_A = new THREE.Color(0x10b981); // Emerald
+        const COL_POS_B = new THREE.Color(0x22d3ee); // Cyan
+        const COL_NEG_A = new THREE.Color(0xf43f5e); // Rose
+        const COL_NEG_B = new THREE.Color(0xd946ef); // Magenta
+        const COL_THROAT = new THREE.Color(0xfbbf24); // Amber/Gold Virtual Synapse
+        const COL_WHITE = new THREE.Color(0xffffff);
+        const COL_GOLD = new THREE.Color(0xfde047);
+
+        function showError(msg) {
+            document.getElementById('status-title').textContent = 'WebGL Initialization Notice';
+            document.getElementById('status-detail').textContent = msg;
         }
 
         function init() {
             if (typeof THREE === 'undefined') {
-                showStatusError('Three.js core failed to load from CDN. Check network access and reload.');
+                showError('Three.js failed to load. Please check your internet connection.');
                 return;
             }
 
             try {
-                const container = document.getElementById('canvas-container');
                 clock = new THREE.Clock();
                 camState.target = new THREE.Vector3(0, 0, 0);
 
                 scene = new THREE.Scene();
-                scene.fog = new THREE.FogExp2(0x070a12, 0.008);
+                scene.background = new THREE.Color(0x050814);
+                scene.fog = new THREE.FogExp2(0x050814, 0.0085);
 
                 camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 300);
-                updateCameraTransform();
+                updateCamera();
 
                 renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
                 renderer.setSize(window.innerWidth, window.innerHeight);
                 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-                renderer.setClearColor(0x070a12, 1);
-                container.appendChild(renderer.domElement);
+                renderer.setClearColor(0x050814, 1);
+                document.getElementById('canvas-container').appendChild(renderer.domElement);
 
-                scene.add(new THREE.AmbientLight(0xffffff, 0.88));
+                // Lighting
+                scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+                const d1 = new THREE.DirectionalLight(0x38bdf8, 1.0);
+                d1.position.set(18, 22, 24);
+                scene.add(d1);
+                const d2 = new THREE.DirectionalLight(0xa855f7, 0.7);
+                d2.position.set(-18, -14, -20);
+                scene.add(d2);
 
-                const dirLight1 = new THREE.DirectionalLight(0x38bdf8, 0.95);
-                dirLight1.position.set(16, 22, 24);
-                scene.add(dirLight1);
-
-                const dirLight2 = new THREE.DirectionalLight(0xa855f7, 0.65);
-                dirLight2.position.set(-18, -14, -18);
-                scene.add(dirLight2);
-
-                const corePointLight = new THREE.PointLight(0x22d3ee, 1.4, 38);
-                corePointLight.position.set(0, 0, 0);
-                scene.add(corePointLight);
-
+                // Groups
                 latticeGroup = new THREE.Group();
-                stripsGroup = new THREE.Group();
-                edgesGroup = new THREE.Group();
-                nodesGroup = new THREE.Group();
-                synapsesGroup = new THREE.Group();
-                pulsesGroup = new THREE.Group();
-
-                latticeGroup.add(stripsGroup);
-                latticeGroup.add(edgesGroup);
-                latticeGroup.add(nodesGroup);
-                latticeGroup.add(synapsesGroup);
-                latticeGroup.add(pulsesGroup);
+                ringsGroup = new THREE.Group();
+                bridgesGroup = new THREE.Group();
+                ribbonsGroup = new THREE.Group();
+                highlightGroup = new THREE.Group();
+                latticeGroup.add(ringsGroup, bridgesGroup, ribbonsGroup, highlightGroup);
                 scene.add(latticeGroup);
 
                 raycaster = new THREE.Raycaster();
-                mouse = new THREE.Vector2(-999, -999);
+                pointerNDC = new THREE.Vector2(-999, -999);
+
+                // Collapse HUD by default on small mobile screens so 3D canvas is immediately visible
+                if (window.innerWidth < 640) {
+                    document.getElementById('hud-body').classList.add('hidden');
+                    document.getElementById('btn-toggle-hud').textContent = 'Expand';
+                }
 
                 rebuildLattice();
-                bindCameraControls(renderer.domElement);
+                bindControls(renderer.domElement);
                 bindUI();
 
                 window.addEventListener('resize', onResize);
-                window.addEventListener('pointermove', onPointerMove);
-                window.addEventListener('click', onCanvasClick);
+                renderer.domElement.addEventListener('pointermove', onPointerMove);
+                renderer.domElement.addEventListener('click', onCanvasClick);
 
-                const banner = document.getElementById('status-banner');
-                if (banner) banner.style.display = 'none';
-
+                document.getElementById('status-banner').style.display = 'none';
                 animate();
             } catch (err) {
                 console.error(err);
-                showStatusError(`Error initializing 3D lattice: ${err.message}`);
+                showError('Error initializing WebGL: ' + err.message);
             }
         }
 
-        function updateCameraTransform() {
-            const sinPhi = Math.sin(camState.phi);
-            const cosPhi = Math.cos(camState.phi);
-            const sinTheta = Math.sin(camState.theta);
-            const cosTheta = Math.cos(camState.theta);
+        // =====================================================================
+        // GEOMETRY MATH: 2D UNFOLD <-> 3D MÖBIUS TWIST + EINSTEIN-ROSEN THROAT
+        // =====================================================================
 
+        function getSliceX(s) {
+            return ((s / (NUM_SLICES - 1)) - 0.5) * 34.0;
+        }
+
+        function getThroatScale(s) {
+            const uNorm = (s / (NUM_SLICES - 1)) * 2.0 - 1.0; // -1..1, 0 at throat
+            const bell = 0.22 + 0.78 * Math.pow(Math.abs(uNorm), 1.45);
+            return (1.0 - state.throatPinch * 0.72) + state.throatPinch * 0.72 * bell;
+        }
+
+        function getLaneY(lane, s) {
+            const offset = lane - (state.parallelLanes - 1) * 0.5;
+            return offset * 4.4 * getThroatScale(s);
+        }
+
+        function getSliceRadius(s) {
+            return 1.75 * getThroatScale(s);
+        }
+
+        function evalMobiusNodePos(s, lane, p, totalP) {
+            const cx = getSliceX(s);
+            const cy = getLaneY(lane, s);
+            const R = getSliceRadius(s);
+            const m = state.morph3D;
+
+            // 0 -> 4pi full double-cover Möbius perimeter
+            const u = (p / totalP) * Math.PI * 4.0;
+            const diagTwist = THREE.MathUtils.degToRad(state.diagonalTwistDeg * s) + lane * 0.35;
+            const halfW = Math.min(0.42, R * 0.25);
+            const twistAngle = (u * 0.5) * m + diagTwist * 0.4;
+
+            const radialOff = halfW * Math.cos(twistAngle);
+            const axialOff = halfW * Math.sin(twistAngle);
+            const r3D = Math.max(0.28, R + radialOff);
+
+            const x3D = cx + axialOff;
+            const y3D = cy + r3D * Math.cos(u + diagTwist * 0.25);
+            const z3D = r3D * Math.sin(u + diagTwist * 0.25);
+
+            // 2D Flat Unfolded representation
+            const wrapped = u % (Math.PI * 4.0);
+            const isSecondPass = wrapped >= Math.PI * 2.0;
+            const passU = wrapped % (Math.PI * 2.0);
+            const yNorm = isSecondPass ? (-1.0 + passU / Math.PI) : (1.0 - passU / Math.PI);
+            const x2D = cx + (isSecondPass ? -halfW : halfW) * 0.85;
+            const y2D = cy + yNorm * R;
+            const z2D = 0.0;
+
+            return new THREE.Vector3(
+                THREE.MathUtils.lerp(x2D, x3D, m),
+                THREE.MathUtils.lerp(y2D, y3D, m),
+                THREE.MathUtils.lerp(z2D, z3D, m)
+            );
+        }
+
+        function clearGroup(grp) {
+            while (grp.children.length > 0) {
+                const c = grp.children[0];
+                if (c.geometry) c.geometry.dispose();
+                if (c.material) {
+                    if (Array.isArray(c.material)) c.material.forEach(m => m.dispose());
+                    else c.material.dispose();
+                }
+                grp.remove(c);
+            }
+        }
+
+        // =====================================================================
+        // BUILD FULL LATTICE + MERGED CURVED BÉZIER RIBBONS
+        // =====================================================================
+
+        function rebuildLattice() {
+            clearGroup(ringsGroup);
+            clearGroup(bridgesGroup);
+            clearGroup(ribbonsGroup);
+            clearGroup(highlightGroup);
+
+            if (nodeInstancedMesh) {
+                latticeGroup.remove(nodeInstancedMesh);
+                nodeInstancedMesh.geometry.dispose();
+                nodeInstancedMesh.material.dispose();
+                nodeInstancedMesh = null;
+            }
+
+            nodesData = [];
+            edgesData = [];
+
+            const L = state.parallelLanes;
+            const P = state.perimNodes;
+            const nodeIndexGrid = Array.from({ length: L }, () =>
+                Array.from({ length: NUM_SLICES }, () => new Int32Array(P))
+            );
+
+            // 1. Generate Perimeter Nodes
+            let idxCounter = 0;
+            for (let lane = 0; lane < L; lane++) {
+                for (let s = 0; s < NUM_SLICES; s++) {
+                    for (let p = 0; p < P; p++) {
+                        const pos = evalMobiusNodePos(s, lane, p, P);
+                        const thetaDeg = Math.round((p / P) * 720);
+                        const parity = thetaDeg >= 360 ? '-1 (Inverted)' : '+1 (Direct)';
+                        nodesData.push({
+                            idx: idxCounter,
+                            lane,
+                            slice: s,
+                            p,
+                            thetaDeg,
+                            parity,
+                            pos,
+                            degree: 0,
+                            edgeIndices: []
+                        });
+                        nodeIndexGrid[lane][s][p] = idxCounter;
+                        idxCounter++;
+                    }
+                }
+            }
+
+            // 2. Render Perp Slice Rings (Purple/Violet Translucent Rings)
+            if (state.showPerp) {
+                const ringPositions = [];
+                for (let lane = 0; lane < L; lane++) {
+                    for (let s = 0; s < NUM_SLICES; s++) {
+                        const segs = 48;
+                        for (let k = 0; k < segs; k++) {
+                            const p1 = evalMobiusNodePos(s, lane, (k / segs) * P, P);
+                            const p2 = evalMobiusNodePos(s, lane, ((k + 1) / segs) * P, P);
+                            ringPositions.push(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z);
+                        }
+                    }
+                }
+                const ringGeo = new THREE.BufferGeometry();
+                ringGeo.setAttribute('position', new THREE.Float32BufferAttribute(ringPositions, 3));
+                const ringMat = new THREE.LineBasicMaterial({
+                    color: 0xa78bfa,
+                    transparent: true,
+                    opacity: 0.42,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false
+                });
+                ringsGroup.add(new THREE.LineSegments(ringGeo, ringMat));
+            }
+
+            // 3. Render Parallel Bridges (Cyan Longitudinal Connections)
+            const bridgePositions = [];
+            let crossEdgeCount = 0;
+            for (let lane = 0; lane < L; lane++) {
+                for (let s = 0; s < NUM_SLICES - 1; s++) {
+                    for (let p = 0; p < P; p++) {
+                        const a = nodesData[nodeIndexGrid[lane][s][p]];
+                        const b = nodesData[nodeIndexGrid[lane][s + 1][p]];
+                        bridgePositions.push(a.pos.x, a.pos.y, a.pos.z, b.pos.x, b.pos.y, b.pos.z);
+                        crossEdgeCount++;
+                    }
+                }
+            }
+            if (state.showBridges && bridgePositions.length > 0) {
+                const bGeo = new THREE.BufferGeometry();
+                bGeo.setAttribute('position', new THREE.Float32BufferAttribute(bridgePositions, 3));
+                const bMat = new THREE.LineBasicMaterial({
+                    color: 0x22d3ee,
+                    transparent: true,
+                    opacity: 0.24,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false
+                });
+                bridgesGroup.add(new THREE.LineSegments(bGeo, bMat));
+            }
+
+            // 4. Generate Curved 3D Quadratic Bézier Synapses (Sparse -> Dense Ribbon)
+            // Fan-out per node scales smoothly with Synapse Density (10% -> 100%)
+            const densityFrac = state.synapseDensity / 100.0;
+            const maxFanOut = Math.max(2, Math.round(2 + densityFrac * Math.min(12, P * 0.55)));
+            const twistShift = Math.round((state.diagonalTwistDeg / 45.0) * (P * 0.25));
+            const halfP = Math.floor(P * 0.5);
+
+            for (let lane = 0; lane < L; lane++) {
+                for (let s = 0; s < NUM_SLICES - 1; s++) {
+                    const isThroatBridge = (s === 4 || s === 3 || s === 5);
+                    for (let p = 0; p < P; p++) {
+                        const aIdx = nodeIndexGrid[lane][s][p];
+                        const aPos = nodesData[aIdx].pos;
+
+                        for (let k = 0; k < maxFanOut; k++) {
+                            // Spread targets across Möbius anti-periodic offset & local stencil
+                            const offset = k === 0
+                                ? (halfP + twistShift)
+                                : Math.round(((k - maxFanOut * 0.5) / maxFanOut) * P * 0.65) + twistShift;
+                            const targetP = ((p + offset) % P + P) % P;
+
+                            // Cross-lane coupling at the Einstein-Rosen throat or high density
+                            let targetLane = lane;
+                            let isVirtualSynapse = false;
+                            if (isThroatBridge && L > 1 && (k % 3 === 0)) {
+                                targetLane = (lane + 1) % L;
+                                isVirtualSynapse = true;
+                            }
+
+                            const bIdx = nodeIndexGrid[targetLane][s + 1][targetP];
+                            const bPos = nodesData[bIdx].pos;
+
+                            // Quadratic Bézier control point: bow outward/inward for dramatic glowing ribbon arcs
+                            const mid = new THREE.Vector3().addVectors(aPos, bPos).multiplyScalar(0.5);
+                            const laneCenterY = getLaneY(lane, s + 0.5);
+                            const radialVec = new THREE.Vector3(0, mid.y - laneCenterY, mid.z);
+                            if (radialVec.lengthSq() < 0.001) radialVec.set(0, 1, 0);
+                            radialVec.normalize();
+
+                            const curveSign = ((p + k) % 2 === 0) ? 1.0 : -1.0;
+                            const bowAmp = state.bezierCurvature * (isVirtualSynapse ? 2.4 : 1.65) * curveSign;
+                            const ctrlPt = mid.clone().addScaledVector(radialVec, bowAmp);
+
+                            const seed = lane * 31.7 + s * 17.3 + p * 5.9 + k * 2.3;
+                            const weightSign = Math.sin(seed) >= 0 ? 1 : -1;
+
+                            const eIdx = edgesData.length;
+                            edgesData.push({
+                                aIdx,
+                                bIdx,
+                                isVirtualSynapse,
+                                weightSign,
+                                ctrlPt
+                            });
+                            nodesData[aIdx].degree++;
+                            nodesData[bIdx].degree++;
+                            nodesData[aIdx].edgeIndices.push(eIdx);
+                            nodesData[bIdx].edgeIndices.push(eIdx);
+                        }
+                    }
+                }
+            }
+
+            // 5. Build Merged BufferGeometry for All Curved Bézier Ribbons
+            const CURVE_SEGS = 6; // 6 segments per Bézier spline = smooth curves at 60 FPS
+            if (state.showRibbons && edgesData.length > 0) {
+                const totalVerts = edgesData.length * CURVE_SEGS * 2;
+                const posArr = new Float32Array(totalVerts * 3);
+                const colArr = new Float32Array(totalVerts * 3);
+
+                let ptr = 0;
+                const tmpP0 = new THREE.Vector3();
+                const tmpP1 = new THREE.Vector3();
+                const tmpCol = new THREE.Color();
+
+                for (let i = 0; i < edgesData.length; i++) {
+                    const e = edgesData[i];
+                    const pA = nodesData[e.aIdx].pos;
+                    const pC = e.ctrlPt;
+                    const pB = nodesData[e.bIdx].pos;
+
+                    if (e.isVirtualSynapse) {
+                        tmpCol.copy(COL_THROAT);
+                    } else if (e.weightSign > 0) {
+                        tmpCol.copy((i % 2 === 0) ? COL_POS_A : COL_POS_B);
+                    } else {
+                        tmpCol.copy((i % 2 === 0) ? COL_NEG_A : COL_NEG_B);
+                    }
+
+                    for (let seg = 0; seg < CURVE_SEGS; seg++) {
+                        const t0 = seg / CURVE_SEGS;
+                        const t1 = (seg + 1) / CURVE_SEGS;
+
+                        evalQuadBezier(pA, pC, pB, t0, tmpP0);
+                        evalQuadBezier(pA, pC, pB, t1, tmpP1);
+
+                        posArr[ptr] = tmpP0.x; posArr[ptr + 1] = tmpP0.y; posArr[ptr + 2] = tmpP0.z;
+                        colArr[ptr] = tmpCol.r; colArr[ptr + 1] = tmpCol.g; colArr[ptr + 2] = tmpCol.b;
+                        ptr += 3;
+
+                        posArr[ptr] = tmpP1.x; posArr[ptr + 1] = tmpP1.y; posArr[ptr + 2] = tmpP1.z;
+                        colArr[ptr] = tmpCol.r; colArr[ptr + 1] = tmpCol.g; colArr[ptr + 2] = tmpCol.b;
+                        ptr += 3;
+                    }
+                }
+
+                const ribGeo = new THREE.BufferGeometry();
+                ribGeo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+                ribGeo.setAttribute('color', new THREE.BufferAttribute(colArr, 3));
+
+                const baseOpacity = Math.min(0.45, Math.max(0.08, 0.14 + state.bezierCurvature * 0.22 - densityFrac * 0.08));
+                const ribMat = new THREE.LineBasicMaterial({
+                    vertexColors: true,
+                    transparent: true,
+                    opacity: baseOpacity,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false
+                });
+                const ribLines = new THREE.LineSegments(ribGeo, ribMat);
+                ribLines.userData.baseOpacity = baseOpacity;
+                ribbonsGroup.add(ribLines);
+            }
+
+            // 6. Build InstancedMesh for Glowing Perimeter Nodes (Single Draw Call)
+            const sphereGeo = new THREE.SphereGeometry(0.11, 10, 10);
+            const sphereMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+            nodeInstancedMesh = new THREE.InstancedMesh(sphereGeo, sphereMat, nodesData.length);
+
+            const dummy = new THREE.Object3D();
+            const cPerp = new THREE.Color(0xddd6fe);
+            const cThroat = new THREE.Color(0xfde68a);
+
+            for (let i = 0; i < nodesData.length; i++) {
+                const n = nodesData[i];
+                dummy.position.copy(n.pos);
+                dummy.scale.setScalar(1.0);
+                dummy.updateMatrix();
+                nodeInstancedMesh.setMatrixAt(i, dummy.matrix);
+                nodeInstancedMesh.setColorAt(i, (n.slice === 4 || n.slice === 5) ? cThroat : cPerp);
+            }
+            nodeInstancedMesh.instanceMatrix.needsUpdate = true;
+            if (nodeInstancedMesh.instanceColor) nodeInstancedMesh.instanceColor.needsUpdate = true;
+            latticeGroup.add(nodeInstancedMesh);
+
+            // Update Live Metric Cards
+            document.getElementById('stat-nodes').textContent = nodesData.length.toLocaleString();
+            document.getElementById('stat-edges').textContent = crossEdgeCount.toLocaleString();
+            document.getElementById('stat-synapses').textContent = edgesData.length.toLocaleString();
+
+            // Reset selection if out of bounds
+            if (state.lockedIndex >= nodesData.length) state.lockedIndex = -1;
+            if (state.hoveredIndex >= nodesData.length) state.hoveredIndex = -1;
+
+            rebuildLayerLabels();
+            updateIsolationVisuals();
+        }
+
+        function evalQuadBezier(p0, p1, p2, t, out) {
+            const inv = 1.0 - t;
+            const a = inv * inv;
+            const b = 2.0 * inv * t;
+            const c = t * t;
+            out.set(
+                a * p0.x + b * p1.x + c * p2.x,
+                a * p0.y + b * p1.y + c * p2.y,
+                a * p0.z + b * p1.z + c * p2.z
+            );
+        }
+
+        // =====================================================================
+        // INTERACTIVE NODE ISOLATION (BRIGHT WHITE/GOLD BÉZIER FAN-IN/FAN-OUT)
+        // =====================================================================
+
+        function updateIsolationVisuals() {
+            clearGroup(highlightGroup);
+            const activeIdx = state.lockedIndex !== -1 ? state.lockedIndex : state.hoveredIndex;
+
+            // Adjust background ribbon opacity
+            ribbonsGroup.children.forEach(line => {
+                line.material.opacity = activeIdx !== -1 ? 0.025 : line.userData.baseOpacity;
+            });
+            ringsGroup.children.forEach(line => {
+                line.material.opacity = activeIdx !== -1 ? 0.12 : 0.42;
+            });
+            bridgesGroup.children.forEach(line => {
+                line.material.opacity = activeIdx !== -1 ? 0.04 : 0.24;
+            });
+
+            const headerEl = document.getElementById('inspect-header');
+            const titleEl = document.getElementById('inspect-title');
+            const metaEl = document.getElementById('inspect-meta');
+            const lockBadge = document.getElementById('inspect-lock-badge');
+            const unlockBtn = document.getElementById('btn-unlock-node');
+
+            if (activeIdx === -1 || !nodesData[activeIdx]) {
+                headerEl.textContent = '0→4π PERIMETER NODE INSPECTOR';
+                titleEl.textContent = 'Hover or tap any perimeter node to isolate Bézier synapses';
+                metaEl.textContent = 'Tap/Click to lock • Drag: Orbit • Pinch/Scroll: Zoom • Shift/2-Finger: Pan';
+                lockBadge.classList.add('hidden');
+                unlockBtn.classList.add('hidden');
+                return;
+            }
+
+            const n = nodesData[activeIdx];
+            headerEl.textContent = `LANE ${n.lane + 1} • ${SLICE_NAMES[n.slice].toUpperCase()} • NODE #${n.p}`;
+            titleEl.textContent = `θ = ${n.thetaDeg}° | Parity: ${n.parity} | Degree: ${n.degree} synapses`;
+            metaEl.textContent = `3D Pos: (${n.pos.x.toFixed(2)}, ${n.pos.y.toFixed(2)}, ${n.pos.z.toFixed(2)})`;
+
+            if (state.lockedIndex !== -1) {
+                lockBadge.classList.remove('hidden');
+                unlockBtn.classList.remove('hidden');
+            } else {
+                lockBadge.classList.add('hidden');
+                unlockBtn.classList.add('hidden');
+            }
+
+            // Highlight active node sphere
+            const glowSphere = new THREE.Mesh(
+                new THREE.SphereGeometry(0.24, 14, 14),
+                new THREE.MeshBasicMaterial({ color: 0xffffff })
+            );
+            glowSphere.position.copy(n.pos);
+            highlightGroup.add(glowSphere);
+
+            // Render isolated incoming/outgoing curved Bézier synapses in bright white/gold
+            const SEGS = 10;
+            const eIndices = n.edgeIndices;
+            if (eIndices.length > 0) {
+                const posArr = new Float32Array(eIndices.length * SEGS * 2 * 3);
+                const colArr = new Float32Array(eIndices.length * SEGS * 2 * 3);
+                let ptr = 0;
+                const p0 = new THREE.Vector3();
+                const p1 = new THREE.Vector3();
+
+                for (let i = 0; i < eIndices.length; i++) {
+                    const e = edgesData[eIndices[i]];
+                    const pA = nodesData[e.aIdx].pos;
+                    const pC = e.ctrlPt;
+                    const pB = nodesData[e.bIdx].pos;
+                    const c = e.isVirtualSynapse ? COL_GOLD : COL_WHITE;
+
+                    for (let s = 0; s < SEGS; s++) {
+                        evalQuadBezier(pA, pC, pB, s / SEGS, p0);
+                        evalQuadBezier(pA, pC, pB, (s + 1) / SEGS, p1);
+                        posArr[ptr] = p0.x; posArr[ptr + 1] = p0.y; posArr[ptr + 2] = p0.z;
+                        colArr[ptr] = c.r; colArr[ptr + 1] = c.g; colArr[ptr + 2] = c.b;
+                        ptr += 3;
+                        posArr[ptr] = p1.x; posArr[ptr + 1] = p1.y; posArr[ptr + 2] = p1.z;
+                        colArr[ptr] = c.r; colArr[ptr + 1] = c.g; colArr[ptr + 2] = c.b;
+                        ptr += 3;
+                    }
+                }
+
+                const hlGeo = new THREE.BufferGeometry();
+                hlGeo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+                hlGeo.setAttribute('color', new THREE.BufferAttribute(colArr, 3));
+                highlightGroup.add(new THREE.LineSegments(hlGeo, new THREE.LineBasicMaterial({
+                    vertexColors: true,
+                    transparent: true,
+                    opacity: 0.95,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false
+                })));
+            }
+        }
+
+        // =====================================================================
+        // FLOATING HTML LAYER LABELS
+        // =====================================================================
+
+        function rebuildLayerLabels() {
+            const container = document.getElementById('labels-layer');
+            container.innerHTML = '';
+            labelEntries = [];
+
+            const topLane = state.parallelLanes - 1;
+            const keyLayers = [
+                { s: 0, text: 'Input Conv', color: '#38bdf8', border: 'rgba(56,189,248,0.5)' },
+                { s: 3, text: 'HL 4 (Perp)', color: '#c4b5fd', border: 'rgba(167,139,250,0.5)' },
+                { s: 4.5, text: 'Einstein-Rosen Throat', color: '#fde047', border: 'rgba(251,191,36,0.55)' },
+                { s: 9, text: 'Output', color: '#34d399', border: 'rgba(52,211,153,0.5)' }
+            ];
+
+            keyLayers.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'layer-label';
+                el.textContent = item.text;
+                el.style.color = item.color;
+                el.style.border = `1px solid ${item.border}`;
+                container.appendChild(el);
+
+                const sClamped = Math.min(NUM_SLICES - 1, Math.round(item.s));
+                const x = (item.s === 4.5) ? 0 : getSliceX(sClamped);
+                const y = getLaneY(topLane, sClamped) + getSliceRadius(sClamped) + 1.3;
+                labelEntries.push({ el, pos: new THREE.Vector3(x, y, 0) });
+            });
+        }
+
+        function updateLayerLabels() {
+            const hw = window.innerWidth * 0.5;
+            const hh = window.innerHeight * 0.5;
+            for (let i = 0; i < labelEntries.length; i++) {
+                const item = labelEntries[i];
+                const worldPos = item.pos.clone().applyMatrix4(latticeGroup.matrixWorld);
+                const proj = worldPos.project(camera);
+                if (proj.z > 1) {
+                    item.el.style.display = 'none';
+                } else {
+                    item.el.style.display = 'block';
+                    item.el.style.left = `${proj.x * hw + hw}px`;
+                    item.el.style.top = `${-proj.y * hh + hh}px`;
+                }
+            }
+        }
+
+        // =====================================================================
+        // CAMERA & RAYCASTER INTERACTIONS (MOUSE + TOUCH)
+        // =====================================================================
+
+        function updateCamera() {
+            const sp = Math.sin(camState.phi);
+            const cp = Math.cos(camState.phi);
+            const st = Math.sin(camState.theta);
+            const ct = Math.cos(camState.theta);
             camera.position.set(
-                camState.target.x + camState.radius * sinPhi * sinTheta,
-                camState.target.y + camState.radius * cosPhi,
-                camState.target.z + camState.radius * sinPhi * cosTheta
+                camState.target.x + camState.radius * sp * st,
+                camState.target.y + camState.radius * cp,
+                camState.target.z + camState.radius * sp * ct
             );
             camera.lookAt(camState.target);
         }
 
-        function bindCameraControls(domElem) {
-            domElem.addEventListener('pointerdown', (e) => {
+        function bindControls(dom) {
+            dom.addEventListener('pointerdown', (e) => {
                 camState.isDragging = true;
+                camState.pointerMoved = false;
                 camState.isPanning = e.shiftKey || e.button === 2;
                 camState.prevX = e.clientX;
                 camState.prevY = e.clientY;
@@ -450,12 +953,13 @@
                 camState.isPanning = false;
             });
 
-            domElem.addEventListener('contextmenu', (e) => e.preventDefault());
+            dom.addEventListener('contextmenu', (e) => e.preventDefault());
 
-            domElem.addEventListener('pointermove', (e) => {
+            dom.addEventListener('pointermove', (e) => {
                 if (!camState.isDragging) return;
                 const dx = e.clientX - camState.prevX;
                 const dy = e.clientY - camState.prevY;
+                if (Math.abs(dx) > 2 || Math.abs(dy) > 2) camState.pointerMoved = true;
                 camState.prevX = e.clientX;
                 camState.prevY = e.clientY;
 
@@ -468,780 +972,130 @@
                     camState.target.addScaledVector(up, dy * panScale);
                 } else {
                     camState.theta -= dx * 0.0065;
-                    camState.phi = Math.max(0.14, Math.min(Math.PI - 0.14, camState.phi - dy * 0.0065));
+                    camState.phi = Math.max(0.15, Math.min(Math.PI - 0.15, camState.phi - dy * 0.0065));
                 }
-                updateCameraTransform();
+                updateCamera();
             });
 
-            domElem.addEventListener('wheel', (e) => {
+            dom.addEventListener('wheel', (e) => {
                 e.preventDefault();
-                const zoomFactor = e.deltaY > 0 ? 1.08 : 0.92;
-                camState.radius = Math.max(7.0, Math.min(95.0, camState.radius * zoomFactor));
-                updateCameraTransform();
+                camState.radius = Math.max(8, Math.min(95, camState.radius * (e.deltaY > 0 ? 1.08 : 0.92)));
+                updateCamera();
             }, { passive: false });
 
-            domElem.addEventListener('touchstart', (e) => {
+            // Two-finger pinch zoom & pan on touchscreens
+            dom.addEventListener('touchstart', (e) => {
                 if (e.touches.length === 2) {
                     const dx = e.touches[0].clientX - e.touches[1].clientX;
                     const dy = e.touches[0].clientY - e.touches[1].clientY;
                     camState.pinchDist = Math.hypot(dx, dy);
+                    camState.twoFingerMidX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+                    camState.twoFingerMidY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
                 }
             }, { passive: true });
 
-            domElem.addEventListener('touchmove', (e) => {
+            dom.addEventListener('touchmove', (e) => {
                 if (e.touches.length === 2 && camState.pinchDist > 0) {
                     const dx = e.touches[0].clientX - e.touches[1].clientX;
                     const dy = e.touches[0].clientY - e.touches[1].clientY;
-                    const newDist = Math.hypot(dx, dy);
-                    const ratio = camState.pinchDist / Math.max(1, newDist);
-                    camState.pinchDist = newDist;
-                    camState.radius = Math.max(7.0, Math.min(95.0, camState.radius * ratio));
-                    updateCameraTransform();
+                    const dist = Math.hypot(dx, dy);
+                    camState.radius = Math.max(8, Math.min(95, camState.radius * (camState.pinchDist / Math.max(1, dist))));
+                    camState.pinchDist = dist;
+
+                    const midX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+                    const midY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+                    const panScale = camState.radius * 0.0014;
+                    const right = new THREE.Vector3();
+                    const up = new THREE.Vector3();
+                    camera.matrix.extractBasis(right, up, new THREE.Vector3());
+                    camState.target.addScaledVector(right, -(midX - camState.twoFingerMidX) * panScale);
+                    camState.target.addScaledVector(up, (midY - camState.twoFingerMidY) * panScale);
+                    camState.twoFingerMidX = midX;
+                    camState.twoFingerMidY = midY;
+
+                    updateCamera();
                 }
             }, { passive: true });
         }
 
-        function getSliceX(sliceIdx) {
-            const t = sliceIdx / (state.numSlices - 1);
-            return (t - 0.5) * state.spanX;
+        function raycastNode(clientX, clientY) {
+            if (!nodeInstancedMesh) return -1;
+            pointerNDC.x = (clientX / window.innerWidth) * 2 - 1;
+            pointerNDC.y = -(clientY / window.innerHeight) * 2 + 1;
+            raycaster.setFromCamera(pointerNDC, camera);
+            const hits = raycaster.intersectObject(nodeInstancedMesh);
+            return hits.length > 0 ? hits[0].instanceId : -1;
         }
 
-        function getLaneY(laneIdx, sliceIdx) {
-            const normalizedOffset = laneIdx - (state.parallelLanes - 1) * 0.5;
-            const uNorm = (sliceIdx / (state.numSlices - 1)) * 2 - 1;
-            const bellFlare = 0.35 + 0.65 * Math.pow(Math.abs(uNorm), 1.35);
-            const throatScale = (1.0 - state.throatPinch * 0.68) + state.throatPinch * 0.68 * bellFlare;
-            return normalizedOffset * state.laneSpacingY * throatScale;
-        }
-
-        function getLaneName(laneIdx) {
-            if (state.parallelLanes === 2) {
-                return laneIdx === 0 ? 'Bottom Parallel Lane' : 'Top Parallel Lane';
-            }
-            if (state.parallelLanes === 3) {
-                return ['Bottom Parallel Lane', 'Center Bridge Lane', 'Top Parallel Lane'][laneIdx];
-            }
-            return `Parallel Lane ${laneIdx + 1}`;
-        }
-
-        function getPerpRadius(sliceIdx) {
-            const uNorm = (sliceIdx / (state.numSlices - 1)) * 2 - 1;
-            const bellFlare = 0.25 + 0.75 * Math.pow(Math.abs(uNorm), 1.4);
-            const baseR = 1.65;
-            const minScale = 1.0 - state.throatPinch * 0.52;
-            return baseR * (minScale + (1.0 - minScale) * bellFlare);
-        }
-
-        function evaluatePerpMobiusPoint(sliceIdx, laneIdx, u, v) {
-            const cx = getSliceX(sliceIdx);
-            const cy = getLaneY(laneIdx, sliceIdx);
-            const R = getPerpRadius(sliceIdx);
-            const halfW = Math.min(0.42, R * 0.25);
-            const m = state.morph3D;
-
-            const diagTwist = THREE.MathUtils.degToRad(state.diagonalTwistDeg * sliceIdx) + flowPhase + laneIdx * 0.45;
-            const twistAngle = (u / (Math.PI * 2)) * (Math.PI * m) + diagTwist * 0.35;
-
-            const radialOff = v * halfW * Math.cos(twistAngle);
-            const axialOff = v * halfW * Math.sin(twistAngle);
-            const r3D = Math.max(0.25, R + radialOff);
-
-            const x3D = cx + axialOff;
-            const y3D = cy + r3D * Math.cos(u + diagTwist * 0.2);
-            const z3D = r3D * Math.sin(u + diagTwist * 0.2);
-
-            const wrapped4Pi = ((u % (Math.PI * 4)) + Math.PI * 4) % (Math.PI * 4);
-            const isPass2 = wrapped4Pi >= Math.PI * 2;
-            const passU = wrapped4Pi % (Math.PI * 2);
-            const vertNorm = isPass2 ? (-1.0 + passU / Math.PI) : (1.0 - passU / Math.PI);
-            const unfoldedV = isPass2 ? -v : v;
-
-            const x2D = cx + unfoldedV * halfW * 0.95;
-            const y2D = cy + vertNorm * R;
-            const z2D = 0.0;
-
-            return new THREE.Vector3(
-                THREE.MathUtils.lerp(x2D, x3D, m),
-                THREE.MathUtils.lerp(y2D, y3D, m),
-                THREE.MathUtils.lerp(z2D, z3D, m)
-            );
-        }
-
-        function evaluateParallelBridgeMobiusPoint(sliceIdx, laneIdx, u, v) {
-            const x0 = getSliceX(sliceIdx);
-            const x1 = getSliceX(sliceIdx + 1);
-            const y0 = getLaneY(laneIdx, sliceIdx);
-            const y1 = getLaneY(laneIdx, sliceIdx + 1);
-
-            const cx = (x0 + x1) * 0.5;
-            const cy = (y0 + y1) * 0.5;
-            const slopeAngle = Math.atan2(y1 - y0, x1 - x0);
-
-            const segLen = Math.hypot(x1 - x0, y1 - y0);
-            const rx = segLen * 0.34;
-            const rz = 0.92 * (1.0 - state.throatPinch * 0.25);
-            const halfW = 0.30;
-            const m = state.morph3D;
-
-            const diagTwist = THREE.MathUtils.degToRad(state.diagonalTwistDeg * (sliceIdx + 0.5)) - flowPhase * 0.85 + laneIdx * 0.55;
-            const twistAngle = (u / (Math.PI * 2)) * (Math.PI * m) + diagTwist * 0.4;
-
-            const radialOff = v * halfW * Math.cos(twistAngle);
-            const normalOff = v * halfW * Math.sin(twistAngle);
-
-            const localX = (rx + radialOff) * Math.cos(u + diagTwist * 0.25);
-            const localZ = (rz + radialOff) * Math.sin(u + diagTwist * 0.25);
-            const localY = normalOff;
-
-            const cosS = Math.cos(slopeAngle);
-            const sinS = Math.sin(slopeAngle);
-            const x3D = cx + localX * cosS - localY * sinS;
-            const y3D = cy + localX * sinS + localY * cosS;
-            const z3D = localZ;
-
-            const wrapped4Pi = ((u % (Math.PI * 4)) + Math.PI * 4) % (Math.PI * 4);
-            const isPass2 = wrapped4Pi >= Math.PI * 2;
-            const passU = wrapped4Pi % (Math.PI * 2);
-            const horizNorm = isPass2 ? (-1.0 + passU / Math.PI) : (1.0 - passU / Math.PI);
-            const unfoldedV = isPass2 ? -v : v;
-
-            const flatX = horizNorm * rx;
-            const flatY = unfoldedV * halfW * 0.95;
-            const x2D = cx + flatX * cosS - flatY * sinS;
-            const y2D = cy + flatX * sinS + flatY * cosS;
-            const z2D = 0.0;
-
-            return new THREE.Vector3(
-                THREE.MathUtils.lerp(x2D, x3D, m),
-                THREE.MathUtils.lerp(y2D, y3D, m),
-                THREE.MathUtils.lerp(z2D, z3D, m)
-            );
-        }
-
-        function clearGroup(group) {
-            while (group.children.length > 0) {
-                const child = group.children[0];
-                if (child.geometry) child.geometry.dispose();
-                if (child.material) {
-                    if (Array.isArray(child.material)) child.material.forEach(m => m.dispose());
-                    else child.material.dispose();
-                }
-                group.remove(child);
+        function onPointerMove(e) {
+            if (camState.isDragging || state.lockedIndex !== -1) return;
+            const hitIdx = raycastNode(e.clientX, e.clientY);
+            document.body.style.cursor = hitIdx !== -1 ? 'pointer' : 'default';
+            if (hitIdx !== state.hoveredIndex) {
+                state.hoveredIndex = hitIdx;
+                updateIsolationVisuals();
             }
         }
 
-        function rebuildLattice() {
-            clearGroup(stripsGroup);
-            clearGroup(edgesGroup);
-            clearGroup(nodesGroup);
-            clearGroup(synapsesGroup);
-            clearGroup(pulsesGroup);
-
-            nodeMeshList = [];
-            nodeRegistry.clear();
-            pulseList = [];
-            synapseHalos = [];
-
-            const activeFocusId = state.hoveredNodeId || state.lockedNodeId;
-            const perimCount = state.perimeterNodesPerStrip;
-
-            const perpGrid = Array.from({ length: state.parallelLanes }, () => Array(state.numSlices).fill(null));
-            const paraGrid = Array.from({ length: state.parallelLanes }, () => Array(state.numSlices - 1).fill(null));
-
-            function buildMobiusRibbonMesh(evalFn, ribbonColor, emissiveColor, railColor, opacityBase) {
-                const uSegs = 44;
-                const vSegs = 3;
-                const positions = [];
-                const indices = [];
-
-                for (let iu = 0; iu <= uSegs; iu++) {
-                    const u = (iu / uSegs) * Math.PI * 2;
-                    for (let iv = 0; iv <= vSegs; iv++) {
-                        const v = -1.0 + (2.0 * iv) / vSegs;
-                        const pt = evalFn(u, v);
-                        positions.push(pt.x, pt.y, pt.z);
-                    }
-                }
-
-                const stride = vSegs + 1;
-                for (let iu = 0; iu < uSegs; iu++) {
-                    for (let iv = 0; iv < vSegs; iv++) {
-                        const a = iu * stride + iv;
-                        const b = (iu + 1) * stride + iv;
-                        const c = (iu + 1) * stride + (iv + 1);
-                        const d = iu * stride + (iv + 1);
-                        indices.push(a, b, d, b, c, d);
-                    }
-                }
-
-                const geo = new THREE.BufferGeometry();
-                geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-                geo.setIndex(indices);
-                geo.computeVertexNormals();
-
-                const mat = new THREE.MeshPhongMaterial({
-                    color: ribbonColor,
-                    emissive: emissiveColor,
-                    emissiveIntensity: 0.45,
-                    transparent: true,
-                    opacity: activeFocusId ? opacityBase * 0.32 : opacityBase,
-                    side: THREE.DoubleSide,
-                    depthWrite: false
-                });
-                stripsGroup.add(new THREE.Mesh(geo, mat));
-
-                const railPts = [];
-                const railSegs = 108;
-                for (let k = 0; k <= railSegs; k++) {
-                    const u = (k / railSegs) * Math.PI * 4;
-                    railPts.push(evalFn(u, 1.0));
-                }
-                const railGeo = new THREE.BufferGeometry().setFromPoints(railPts);
-                const railMat = new THREE.LineBasicMaterial({
-                    color: railColor,
-                    transparent: true,
-                    opacity: activeFocusId ? 0.16 : 0.65
-                });
-                stripsGroup.add(new THREE.Line(railGeo, railMat));
-            }
-
-            for (let lane = 0; lane < state.parallelLanes; lane++) {
-                for (let s = 0; s < state.numSlices; s++) {
-                    if (state.showPerpStrips) {
-                        buildMobiusRibbonMesh(
-                            (u, v) => evaluatePerpMobiusPoint(s, lane, u, v),
-                            0x8b5cf6,
-                            0x3b0764,
-                            0xddd6fe,
-                            0.20
-                        );
-                    }
-
-                    const perimList = [];
-                    for (let p = 0; p < perimCount; p++) {
-                        const u = (p / perimCount) * Math.PI * 4;
-                        const phaseDeg = Math.round((p / perimCount) * 720);
-                        const pos = evaluatePerpMobiusPoint(s, lane, u, 1.0);
-                        const id = `PERP-L${lane}-S${s}-P${p}`;
-
-                        const nodeObj = {
-                            id,
-                            orientation: 'Perpendicular Slice',
-                            laneIdx: lane,
-                            laneName: getLaneName(lane),
-                            sliceIdx: s,
-                            sliceName: SLICE_NAMES[s],
-                            perimIdx: p,
-                            phaseDeg,
-                            pos,
-                            neighbors: []
-                        };
-                        perimList.push(nodeObj);
-                        nodeRegistry.set(id, nodeObj);
-                    }
-                    perpGrid[lane][s] = perimList;
-                }
-            }
-
-            for (let lane = 0; lane < state.parallelLanes; lane++) {
-                for (let s = 0; s < state.numSlices - 1; s++) {
-                    if (state.showParallelStrips) {
-                        buildMobiusRibbonMesh(
-                            (u, v) => evaluateParallelBridgeMobiusPoint(s, lane, u, v),
-                            0x06b6d4,
-                            0x164e63,
-                            0xa5f3fc,
-                            0.18
-                        );
-                    }
-
-                    const bridgePerimList = [];
-                    for (let p = 0; p < perimCount; p++) {
-                        const u = (p / perimCount) * Math.PI * 4;
-                        const phaseDeg = Math.round((p / perimCount) * 720);
-                        const pos = evaluateParallelBridgeMobiusPoint(s, lane, u, 1.0);
-                        const id = `PARA-L${lane}-S${s}-P${p}`;
-
-                        const nodeObj = {
-                            id,
-                            orientation: 'Parallel Bridge',
-                            laneIdx: lane,
-                            laneName: getLaneName(lane),
-                            sliceIdx: s,
-                            sliceName: `${SLICE_NAMES[s]}→${SLICE_NAMES[s + 1]}`,
-                            perimIdx: p,
-                            phaseDeg,
-                            pos,
-                            neighbors: []
-                        };
-                        bridgePerimList.push(nodeObj);
-                        nodeRegistry.set(id, nodeObj);
-                    }
-                    paraGrid[lane][s] = bridgePerimList;
-                }
-            }
-
-            const greenPos = [];
-            const redPos = [];
-            const hlPos = [];
-            const hlColors = [];
-            const chordSamples = [];
-            let totalConnections = 0;
-
-            const pulseGeo = new THREE.SphereGeometry(0.068, 8, 8);
-
-            function addPerimeterConnection(nodeA, nodeB, seedVal) {
-                totalConnections++;
-                nodeA.neighbors.push(nodeB.id);
-                nodeB.neighbors.push(nodeA.id);
-
-                const isPositive = Math.sin(seedVal) >= 0;
-                const mid = new THREE.Vector3().addVectors(nodeA.pos, nodeB.pos).multiplyScalar(0.5);
-                const isFocused = activeFocusId !== null && (nodeA.id === activeFocusId || nodeB.id === activeFocusId);
-
-                if (isFocused) {
-                    hlPos.push(
-                        nodeA.pos.x, nodeA.pos.y, nodeA.pos.z,
-                        mid.x, mid.y, mid.z,
-                        mid.x, mid.y, mid.z,
-                        nodeB.pos.x, nodeB.pos.y, nodeB.pos.z
-                    );
-                    const c = isPositive ? new THREE.Color(0x4ade80) : new THREE.Color(0xf87171);
-                    hlColors.push(c.r, c.g, c.b, c.r, c.g, c.b, c.r, c.g, c.b, c.r, c.g, c.b);
-
-                    if (state.autoFlow) {
-                        const pMat = new THREE.MeshBasicMaterial({ color: isPositive ? 0x86efac : 0xfca5a5 });
-                        const pMesh = new THREE.Mesh(pulseGeo, pMat);
-                        pulsesGroup.add(pMesh);
-                        pulseList.push({
-                            mesh: pMesh,
-                            p0: nodeA.pos,
-                            p1: mid,
-                            p2: nodeB.pos,
-                            offset: Math.abs(Math.sin(seedVal * 1.7)) % 1.0,
-                            speed: 1.15
-                        });
-                    }
-                } else {
-                    if (isPositive) {
-                        greenPos.push(
-                            nodeA.pos.x, nodeA.pos.y, nodeA.pos.z,
-                            mid.x, mid.y, mid.z,
-                            mid.x, mid.y, mid.z,
-                            nodeB.pos.x, nodeB.pos.y, nodeB.pos.z
-                        );
-                    } else {
-                        redPos.push(
-                            nodeA.pos.x, nodeA.pos.y, nodeA.pos.z,
-                            mid.x, mid.y, mid.z,
-                            mid.x, mid.y, mid.z,
-                            nodeB.pos.x, nodeB.pos.y, nodeB.pos.z
-                        );
-                    }
-                }
-
-                if (totalConnections % 5 === 0) {
-                    chordSamples.push({
-                        groupTag: `${nodeA.laneIdx}-${nodeA.sliceIdx}-${nodeA.orientation[0]}`,
-                        srcId: nodeA.id,
-                        dstId: nodeB.id,
-                        pos: mid
-                    });
-                }
-            }
-
-            const phaseShift = Math.round((state.diagonalTwistDeg / 60) * (perimCount * 0.25));
-            const stride = Math.max(1, Math.floor(perimCount / 10));
-
-            for (let lane = 0; lane < state.parallelLanes; lane++) {
-                for (let s = 0; s < state.numSlices - 1; s++) {
-                    const perpLeft = perpGrid[lane][s];
-                    const paraBridge = paraGrid[lane][s];
-                    const perpRight = perpGrid[lane][s + 1];
-
-                    for (let p = 0; p < perimCount; p += stride) {
-                        const pShifted = (p + phaseShift) % perimCount;
-                        const pOpp = (p + Math.floor(perimCount * 0.5) + phaseShift) % perimCount;
-
-                        addPerimeterConnection(perpLeft[p], paraBridge[p], lane * 11 + s * 7 + p * 3.1);
-                        addPerimeterConnection(perpLeft[p], paraBridge[pShifted], lane * 13 + s * 5 + p * 2.7);
-                        addPerimeterConnection(paraBridge[p], perpRight[p], lane * 17 + s * 9 + p * 4.3);
-                        addPerimeterConnection(paraBridge[pShifted], perpRight[pOpp], lane * 19 + s * 3 + p * 5.1);
-                        addPerimeterConnection(perpLeft[p], perpRight[pOpp], lane * 23 + s * 11 + p * 1.9);
-
-                        if (lane < state.parallelLanes - 1) {
-                            const upperPerpLeft = perpGrid[lane + 1][s];
-                            const upperParaBridge = paraGrid[lane + 1][s];
-                            const coupledIdx = (perimCount - p) % perimCount;
-
-                            addPerimeterConnection(perpLeft[p], upperPerpLeft[coupledIdx], lane * 29 + s * 13 + p * 6.1);
-                            if ((p / stride) % 2 === 0) {
-                                addPerimeterConnection(paraBridge[p], upperParaBridge[pShifted], lane * 31 + s * 15 + p * 3.7);
-                            }
-                        }
-                    }
-                }
-            }
-
-            for (let lane = 0; lane < state.parallelLanes - 1; lane++) {
-                const sLast = state.numSlices - 1;
-                const lowerOut = perpGrid[lane][sLast];
-                const upperOut = perpGrid[lane + 1][sLast];
-                for (let p = 0; p < perimCount; p += stride) {
-                    const coupledIdx = (perimCount - p) % perimCount;
-                    addPerimeterConnection(lowerOut[p], upperOut[coupledIdx], lane * 37 + p * 4.9);
-                }
-            }
-
-            const baseEdgeOpacity = activeFocusId ? 0.035 : 0.24;
-
-            if (greenPos.length > 0) {
-                const gGeo = new THREE.BufferGeometry();
-                gGeo.setAttribute('position', new THREE.Float32BufferAttribute(greenPos, 3));
-                edgesGroup.add(new THREE.LineSegments(gGeo, new THREE.LineBasicMaterial({
-                    color: 0x22c55e,
-                    transparent: true,
-                    opacity: baseEdgeOpacity,
-                    blending: THREE.AdditiveBlending,
-                    depthWrite: false
-                })));
-            }
-
-            if (redPos.length > 0) {
-                const rGeo = new THREE.BufferGeometry();
-                rGeo.setAttribute('position', new THREE.Float32BufferAttribute(redPos, 3));
-                edgesGroup.add(new THREE.LineSegments(rGeo, new THREE.LineBasicMaterial({
-                    color: 0xef4444,
-                    transparent: true,
-                    opacity: baseEdgeOpacity,
-                    blending: THREE.AdditiveBlending,
-                    depthWrite: false
-                })));
-            }
-
-            if (hlPos.length > 0) {
-                const hlGeo = new THREE.BufferGeometry();
-                hlGeo.setAttribute('position', new THREE.Float32BufferAttribute(hlPos, 3));
-                hlGeo.setAttribute('color', new THREE.Float32BufferAttribute(hlColors, 3));
-                edgesGroup.add(new THREE.LineSegments(hlGeo, new THREE.LineBasicMaterial({
-                    vertexColors: true,
-                    transparent: true,
-                    opacity: 0.98,
-                    blending: THREE.AdditiveBlending,
-                    depthWrite: false
-                })));
-            }
-
-            const perpNodeGeo = new THREE.SphereGeometry(0.095, 8, 8);
-            const paraNodeGeo = new THREE.SphereGeometry(0.088, 8, 8);
-            const hitSphereGeo = new THREE.SphereGeometry(0.26, 8, 8);
-
-            const focusNeighbors = activeFocusId && nodeRegistry.has(activeFocusId)
-                ? new Set(nodeRegistry.get(activeFocusId).neighbors)
-                : null;
-
-            nodeRegistry.forEach((node) => {
-                const isFocused = activeFocusId === node.id;
-                const isNeighbor = focusNeighbors !== null && focusNeighbors.has(node.id);
-                const isDimmed = activeFocusId !== null && !isFocused && !isNeighbor;
-
-                const isPerp = node.orientation === 'Perpendicular Slice';
-                const nodeColor = isFocused
-                    ? 0xffffff
-                    : (isNeighbor ? 0xfde047 : (isPerp ? 0xede9fe : 0xa5f3fc));
-
-                const mat = new THREE.MeshBasicMaterial({
-                    color: nodeColor,
-                    transparent: true,
-                    opacity: isDimmed ? 0.16 : 0.96
-                });
-                const mesh = new THREE.Mesh(isPerp ? perpNodeGeo : paraNodeGeo, mat);
-                mesh.position.copy(node.pos);
-                if (isFocused) mesh.scale.setScalar(1.9);
-                else if (isNeighbor) mesh.scale.setScalar(1.35);
-                nodesGroup.add(mesh);
-
-                const hitMesh = new THREE.Mesh(hitSphereGeo, new THREE.MeshBasicMaterial({ visible: false }));
-                hitMesh.position.copy(node.pos);
-                hitMesh.userData = { nodeId: node.id };
-                nodesGroup.add(hitMesh);
-                nodeMeshList.push(hitMesh);
-            });
-
-            const synapses = [];
-            const threshSq = 0.52 * 0.52;
-            const maxSamples = Math.min(chordSamples.length, 380);
-
-            for (let i = 0; i < maxSamples; i++) {
-                const a = chordSamples[i];
-                for (let j = i + 1; j < maxSamples; j++) {
-                    const b = chordSamples[j];
-                    if (a.groupTag === b.groupTag) continue;
-
-                    if (a.pos.distanceToSquared(b.pos) < threshSq) {
-                        const midPt = new THREE.Vector3().addVectors(a.pos, b.pos).multiplyScalar(0.5);
-                        if (!synapses.some(s => s.pos.distanceToSquared(midPt) < 0.38)) {
-                            synapses.push({ pos: midPt, a, b });
-                        }
-                    }
-                }
-            }
-
-            const synCoreGeo = new THREE.SphereGeometry(0.082, 8, 8);
-            const synHaloGeo = new THREE.SphereGeometry(0.19, 8, 8);
-
-            synapses.forEach((syn, idx) => {
-                const touchesFocus = activeFocusId !== null && (
-                    syn.a.srcId === activeFocusId || syn.a.dstId === activeFocusId ||
-                    syn.b.srcId === activeFocusId || syn.b.dstId === activeFocusId
-                );
-                const isDimmed = activeFocusId !== null && !touchesFocus;
-
-                const coreMesh = new THREE.Mesh(synCoreGeo, new THREE.MeshBasicMaterial({
-                    color: touchesFocus ? 0x38bdf8 : 0xfbbf24,
-                    transparent: true,
-                    opacity: isDimmed ? 0.08 : 0.96
-                }));
-                coreMesh.position.copy(syn.pos);
-                synapsesGroup.add(coreMesh);
-
-                const haloMesh = new THREE.Mesh(synHaloGeo, new THREE.MeshBasicMaterial({
-                    color: touchesFocus ? 0x7dd3fc : 0xf59e0b,
-                    transparent: true,
-                    opacity: isDimmed ? 0.02 : 0.34
-                }));
-                haloMesh.position.copy(syn.pos);
-                synapsesGroup.add(haloMesh);
-
-                synapseHalos.push({ mesh: haloMesh, phase: idx * 0.65 });
-            });
-
-            document.getElementById('stat-nodes').textContent = nodeRegistry.size.toLocaleString();
-            document.getElementById('stat-edges').textContent = totalConnections.toLocaleString();
-            document.getElementById('stat-synapses').textContent = synapses.length.toLocaleString();
-
-            rebuildProjectedLabels();
-        }
-
-        function rebuildProjectedLabels() {
-            const container = document.getElementById('projected-labels-layer');
-            container.innerHTML = '';
-            projectedLabelEls = [];
-
-            for (let lane = 0; lane < state.parallelLanes; lane++) {
-                const el = document.createElement('div');
-                el.className = 'axis-badge';
-                el.textContent = getLaneName(lane);
-                el.style.border = '1px solid rgba(34, 211, 238, 0.45)';
-                el.style.color = '#a5f3fc';
-                container.appendChild(el);
-
-                projectedLabelEls.push({
-                    el,
-                    pos: new THREE.Vector3(getSliceX(0) - 2.3, getLaneY(lane, 0), 0)
-                });
-            }
-
-            const topLane = state.parallelLanes - 1;
-            [0, 1, 4, 9].forEach((sIdx) => {
-                const el = document.createElement('div');
-                el.className = 'axis-badge';
-                el.textContent = `${SLICE_NAMES[sIdx]} (Perp)`;
-                el.style.border = '1px solid rgba(139, 92, 246, 0.45)';
-                el.style.color = '#ddd6fe';
-                container.appendChild(el);
-
-                projectedLabelEls.push({
-                    el,
-                    pos: new THREE.Vector3(getSliceX(sIdx), getLaneY(topLane, sIdx) + getPerpRadius(sIdx) + 0.95, 0)
-                });
-            });
-        }
-
-        function updateProjectedLabels() {
-            const halfW = window.innerWidth * 0.5;
-            const halfH = window.innerHeight * 0.5;
-
-            for (let i = 0; i < projectedLabelEls.length; i++) {
-                const item = projectedLabelEls[i];
-                const proj = item.pos.clone().project(camera);
-                if (proj.z > 1) {
-                    item.el.style.display = 'none';
-                } else {
-                    item.el.style.display = 'block';
-                    item.el.style.left = `${proj.x * halfW + halfW}px`;
-                    item.el.style.top = `${-proj.y * halfH + halfH}px`;
-                }
-            }
-        }
-
-        function updateInspectorHUD() {
-            const focusId = state.lockedNodeId || state.hoveredNodeId;
-            const headerEl = document.getElementById('inspect-header');
-            const titleEl = document.getElementById('inspect-title');
-            const metaEl = document.getElementById('inspect-meta');
-            const lockBadge = document.getElementById('inspect-lock-badge');
-            const unlockBtn = document.getElementById('btn-unlock-node');
-
-            if (focusId && nodeRegistry.has(focusId)) {
-                const n = nodeRegistry.get(focusId);
-                headerEl.textContent = `${n.orientation} • ${n.laneName} • ${n.sliceName}`;
-                titleEl.textContent = `0→4π Phase: ${n.phaseDeg}° | Connected Perimeter Edges: ${n.neighbors.length}`;
-                metaEl.textContent = `Coords: (${n.pos.x.toFixed(2)}, ${n.pos.y.toFixed(2)}, ${n.pos.z.toFixed(2)})`;
-
-                if (state.lockedNodeId) {
-                    lockBadge.classList.remove('hidden');
-                    unlockBtn.classList.remove('hidden');
-                } else {
-                    lockBadge.classList.add('hidden');
-                    unlockBtn.classList.add('hidden');
-                }
+        function onCanvasClick(e) {
+            if (camState.pointerMoved) return;
+            const hitIdx = raycastNode(e.clientX, e.clientY);
+            if (hitIdx !== -1) {
+                state.lockedIndex = (state.lockedIndex === hitIdx) ? -1 : hitIdx;
             } else {
-                headerEl.textContent = '0→4π Perimeter Node Inspector';
-                titleEl.textContent = 'Hover any Perpendicular Slice or Parallel Bridge perimeter node';
-                metaEl.textContent = 'Click node to lock • Drag: Orbit • Shift+Drag: Pan • Scroll: Zoom';
-                lockBadge.classList.add('hidden');
-                unlockBtn.classList.add('hidden');
+                state.lockedIndex = -1;
             }
+            state.hoveredIndex = -1;
+            updateIsolationVisuals();
         }
 
-        function onPointerMove(event) {
-            if (camState.isDragging) return;
-
-            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
-            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
-
-            raycaster.setFromCamera(mouse, camera);
-            const hits = raycaster.intersectObjects(nodeMeshList);
-            const tooltip = document.getElementById('node-tooltip');
-
-            if (hits.length > 0) {
-                const nodeId = hits[0].object.userData.nodeId;
-                const node = nodeRegistry.get(nodeId);
-                document.body.style.cursor = 'pointer';
-
-                tooltip.classList.remove('hidden');
-                tooltip.style.left = `${Math.min(window.innerWidth - 270, event.clientX + 14)}px`;
-                tooltip.style.top = `${Math.min(window.innerHeight - 85, event.clientY + 14)}px`;
-                document.getElementById('tooltip-title').textContent = `${node.orientation} • ${node.sliceName}`;
-                document.getElementById('tooltip-phase').textContent = `Phase: ${node.phaseDeg}° (0→4π) | Links: ${node.neighbors.length}`;
-                document.getElementById('tooltip-coords').textContent = `(${node.pos.x.toFixed(2)}, ${node.pos.y.toFixed(2)}, ${node.pos.z.toFixed(2)})`;
-
-                if (state.hoveredNodeId !== nodeId) {
-                    state.hoveredNodeId = nodeId;
-                    rebuildLattice();
-                    updateInspectorHUD();
-                }
-            } else {
-                document.body.style.cursor = 'default';
-                tooltip.classList.add('hidden');
-                if (state.hoveredNodeId !== null) {
-                    state.hoveredNodeId = null;
-                    rebuildLattice();
-                    updateInspectorHUD();
-                }
-            }
-        }
-
-        function onCanvasClick(event) {
-            if (event.target.closest('.hud-panel') || event.target.closest('button')) return;
-
-            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
-            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
-
-            raycaster.setFromCamera(mouse, camera);
-            const hits = raycaster.intersectObjects(nodeMeshList);
-
-            if (hits.length > 0) {
-                const clickedId = hits[0].object.userData.nodeId;
-                state.lockedNodeId = (state.lockedNodeId === clickedId) ? null : clickedId;
-                rebuildLattice();
-                updateInspectorHUD();
-            } else if (state.lockedNodeId !== null) {
-                state.lockedNodeId = null;
-                rebuildLattice();
-                updateInspectorHUD();
-            }
-        }
+        // =====================================================================
+        // UI BINDINGS
+        // =====================================================================
 
         function bindUI() {
-            const sliderMorph = document.getElementById('slider-morph');
-            const sliderLanes = document.getElementById('slider-lanes');
-            const sliderPerim = document.getElementById('slider-perim');
-            const sliderTwist = document.getElementById('slider-twist');
-            const sliderPinch = document.getElementById('slider-pinch');
-            const btnAutoFlow = document.getElementById('btn-auto-flow');
+            const bindSlider = (id, valId, fmt, key, transform = v => v) => {
+                const el = document.getElementById(id);
+                el.addEventListener('input', (e) => {
+                    const raw = parseFloat(e.target.value);
+                    state[key] = transform(raw);
+                    document.getElementById(valId).textContent = fmt(raw);
+                    rebuildLattice();
+                });
+            };
 
-            sliderMorph.addEventListener('input', (e) => {
-                const pct = parseInt(e.target.value, 10);
-                state.morph3D = pct / 100;
-                document.getElementById('val-morph').textContent = `${pct}%`;
-                rebuildLattice();
-                updateInspectorHUD();
-            });
+            bindSlider('slider-morph', 'val-morph', v => `${Math.round(v)}%`, 'morph3D', v => v / 100);
+            bindSlider('slider-lanes', 'val-lanes', v => `${v} ${v === 1 ? 'Lane' : 'Lanes'}`, 'parallelLanes', v => Math.round(v));
+            bindSlider('slider-perim', 'val-perim', v => `${v}`, 'perimNodes', v => Math.round(v));
+            bindSlider('slider-twist', 'val-twist', v => `${v}°`, 'diagonalTwistDeg', v => Math.round(v));
+            bindSlider('slider-pinch', 'val-pinch', v => v.toFixed(2), 'throatPinch');
+            bindSlider('slider-density', 'val-density', v => `${Math.round(v)}%`, 'synapseDensity', v => Math.round(v));
+            bindSlider('slider-curve', 'val-curve', v => v.toFixed(2), 'bezierCurvature');
 
-            sliderLanes.addEventListener('input', (e) => {
-                state.parallelLanes = parseInt(e.target.value, 10);
-                document.getElementById('val-lanes').textContent = `${state.parallelLanes} Lanes`;
-                state.lockedNodeId = null;
-                state.hoveredNodeId = null;
-                rebuildLattice();
-                updateInspectorHUD();
-            });
+            document.getElementById('chk-perp').addEventListener('change', (e) => { state.showPerp = e.target.checked; rebuildLattice(); });
+            document.getElementById('chk-bridges').addEventListener('change', (e) => { state.showBridges = e.target.checked; rebuildLattice(); });
+            document.getElementById('chk-ribbons').addEventListener('change', (e) => { state.showRibbons = e.target.checked; rebuildLattice(); });
 
-            sliderPerim.addEventListener('input', (e) => {
-                state.perimeterNodesPerStrip = parseInt(e.target.value, 10);
-                document.getElementById('val-perim').textContent = `${state.perimeterNodesPerStrip}`;
-                state.lockedNodeId = null;
-                state.hoveredNodeId = null;
-                rebuildLattice();
-                updateInspectorHUD();
-            });
-
-            sliderTwist.addEventListener('input', (e) => {
-                state.diagonalTwistDeg = parseInt(e.target.value, 10);
-                document.getElementById('val-twist').textContent = `${state.diagonalTwistDeg}°`;
-                rebuildLattice();
-                updateInspectorHUD();
-            });
-
-            sliderPinch.addEventListener('input', (e) => {
-                state.throatPinch = parseFloat(e.target.value);
-                document.getElementById('val-pinch').textContent = state.throatPinch.toFixed(2);
-                rebuildLattice();
-                updateInspectorHUD();
-            });
-
-            btnAutoFlow.addEventListener('click', () => {
+            const btnFlow = document.getElementById('btn-auto-flow');
+            btnFlow.addEventListener('click', () => {
                 state.autoFlow = !state.autoFlow;
                 const dot = document.getElementById('flow-dot');
-                const label = document.getElementById('flow-label');
+                const lbl = document.getElementById('flow-label');
                 if (state.autoFlow) {
-                    btnAutoFlow.className = 'flex-1 py-1.5 px-2.5 rounded-xl text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 hover:bg-emerald-500/30 transition flex items-center justify-center gap-1.5';
+                    btnFlow.className = 'flex-1 py-2 px-2.5 rounded-xl text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 hover:bg-emerald-500/30 transition flex items-center justify-center gap-1.5';
                     dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-                    label.textContent = 'Auto-Flow Rotation: ON';
+                    lbl.textContent = 'Auto-Flow Rotation: ON';
                 } else {
-                    btnAutoFlow.className = 'flex-1 py-1.5 px-2.5 rounded-xl text-[11px] font-semibold bg-slate-800/90 text-slate-300 border border-slate-700 hover:bg-slate-700 transition flex items-center justify-center gap-1.5';
+                    btnFlow.className = 'flex-1 py-2 px-2.5 rounded-xl text-[11px] font-semibold bg-slate-800/90 text-slate-300 border border-slate-700 hover:bg-slate-700 transition flex items-center justify-center gap-1.5';
                     dot.className = 'w-2 h-2 rounded-full bg-slate-500';
-                    label.textContent = 'Auto-Flow Rotation: OFF';
+                    lbl.textContent = 'Auto-Flow Rotation: OFF';
                 }
-                rebuildLattice();
-            });
-
-            document.getElementById('chk-perp-strips').addEventListener('change', (e) => {
-                state.showPerpStrips = e.target.checked;
-                rebuildLattice();
-            });
-
-            document.getElementById('chk-parallel-strips').addEventListener('change', (e) => {
-                state.showParallelStrips = e.target.checked;
-                rebuildLattice();
             });
 
             document.getElementById('btn-unlock-node').addEventListener('click', () => {
-                state.lockedNodeId = null;
-                rebuildLattice();
-                updateInspectorHUD();
+                state.lockedIndex = -1;
+                state.hoveredIndex = -1;
+                updateIsolationVisuals();
             });
 
             document.getElementById('btn-reset-cam').addEventListener('click', () => {
@@ -1249,97 +1103,38 @@
                 camState.phi = DEFAULT_CAM.phi;
                 camState.radius = DEFAULT_CAM.radius;
                 camState.target.set(0, 0, 0);
-                updateCameraTransform();
+                updateCamera();
             });
 
             document.getElementById('btn-toggle-hud').addEventListener('click', (e) => {
                 const body = document.getElementById('hud-body');
-                const isHidden = body.classList.toggle('hidden');
-                e.target.textContent = isHidden ? 'Expand' : 'Hide';
+                const hidden = body.classList.toggle('hidden');
+                e.target.textContent = hidden ? 'Expand' : 'Hide';
             });
 
             document.getElementById('btn-reset-all').addEventListener('click', () => {
-                state.morph3D = 1.0;
-                state.parallelLanes = 3;
-                state.perimeterNodesPerStrip = 20;
-                state.diagonalTwistDeg = 24;
-                state.throatPinch = 0.55;
-                state.autoFlow = true;
-                state.showPerpStrips = true;
-                state.showParallelStrips = true;
-                state.lockedNodeId = null;
-                state.hoveredNodeId = null;
-                flowPhase = 0;
-
-                sliderMorph.value = 100;
-                sliderLanes.value = 3;
-                sliderPerim.value = 20;
-                sliderTwist.value = 24;
-                sliderPinch.value = 0.55;
-
-                document.getElementById('val-morph').textContent = '100%';
-                document.getElementById('val-lanes').textContent = '3 Lanes';
-                document.getElementById('val-perim').textContent = '20';
-                document.getElementById('val-twist').textContent = '24°';
-                document.getElementById('val-pinch').textContent = '0.55';
-
-                btnAutoFlow.className = 'flex-1 py-1.5 px-2.5 rounded-xl text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 hover:bg-emerald-500/30 transition flex items-center justify-center gap-1.5';
-                document.getElementById('flow-dot').className = 'w-2 h-2 rounded-full bg-emerald-400';
-                document.getElementById('flow-label').textContent = 'Auto-Flow Rotation: ON';
-
-                document.getElementById('chk-perp-strips').checked = true;
-                document.getElementById('chk-parallel-strips').checked = true;
-
-                camState.theta = DEFAULT_CAM.theta;
-                camState.phi = DEFAULT_CAM.phi;
-                camState.radius = DEFAULT_CAM.radius;
+                Object.assign(state, {
+                    morph3D: 1.0, parallelLanes: 3, perimNodes: 20, diagonalTwistDeg: 24,
+                    throatPinch: 0.55, synapseDensity: 65, bezierCurvature: 0.65,
+                    autoFlow: true, showPerp: true, showBridges: true, showRibbons: true,
+                    hoveredIndex: -1, lockedIndex: -1
+                });
+                document.getElementById('slider-morph').value = 100; document.getElementById('val-morph').textContent = '100%';
+                document.getElementById('slider-lanes').value = 3; document.getElementById('val-lanes').textContent = '3 Lanes';
+                document.getElementById('slider-perim').value = 20; document.getElementById('val-perim').textContent = '20';
+                document.getElementById('slider-twist').value = 24; document.getElementById('val-twist').textContent = '24°';
+                document.getElementById('slider-pinch').value = 0.55; document.getElementById('val-pinch').textContent = '0.55';
+                document.getElementById('slider-density').value = 65; document.getElementById('val-density').textContent = '65%';
+                document.getElementById('slider-curve').value = 0.65; document.getElementById('val-curve').textContent = '0.65';
+                document.getElementById('chk-perp').checked = true;
+                document.getElementById('chk-bridges').checked = true;
+                document.getElementById('chk-ribbons').checked = true;
+                latticeGroup.rotation.set(0, 0, 0);
+                camState.theta = DEFAULT_CAM.theta; camState.phi = DEFAULT_CAM.phi; camState.radius = DEFAULT_CAM.radius;
                 camState.target.set(0, 0, 0);
-                updateCameraTransform();
-
+                updateCamera();
                 rebuildLattice();
-                updateInspectorHUD();
             });
-        }
-
-        let lastFlowRebuild = 0;
-
-        function animate() {
-            requestAnimationFrame(animate);
-
-            const dt = clock.getDelta();
-            const elapsed = clock.getElapsedTime();
-
-            if (state.autoFlow) {
-                flowPhase += dt * 0.28;
-
-                if (elapsed - lastFlowRebuild > 0.14) {
-                    lastFlowRebuild = elapsed;
-                    rebuildLattice();
-                    if (state.lockedNodeId || state.hoveredNodeId) {
-                        updateInspectorHUD();
-                    }
-                }
-
-                for (let i = 0; i < pulseList.length; i++) {
-                    const p = pulseList[i];
-                    const t = (elapsed * p.speed + p.offset) % 1.0;
-                    const invT = 1.0 - t;
-                    p.mesh.position.set(
-                        invT * invT * p.p0.x + 2 * invT * t * p.p1.x + t * t * p.p2.x,
-                        invT * invT * p.p0.y + 2 * invT * t * p.p1.y + t * t * p.p2.y,
-                        invT * invT * p.p0.z + 2 * invT * t * p.p1.z + t * t * p.p2.z
-                    );
-                }
-            }
-
-            for (let i = 0; i < synapseHalos.length; i++) {
-                const s = synapseHalos[i];
-                const pulseScale = 1.0 + Math.sin(elapsed * 4.5 + s.phase) * 0.28;
-                s.mesh.scale.setScalar(pulseScale);
-            }
-
-            updateProjectedLabels();
-            renderer.render(scene, camera);
         }
 
         function onResize() {
@@ -1347,6 +1142,19 @@
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const dt = clock.getDelta();
+            if (state.autoFlow && !camState.isDragging) {
+                flowPhase += dt * 0.22;
+                latticeGroup.rotation.x = Math.sin(flowPhase * 0.7) * 0.18;
+                latticeGroup.rotation.y += dt * 0.14;
+            }
+            latticeGroup.updateMatrixWorld();
+            updateLayerLabels();
+            renderer.render(scene, camera);
         }
 
         window.onload = function () {
